@@ -24,13 +24,28 @@ train.sh 里的 reward_model.actor_model=Llama-3.2-3B
   vLLM、Ollama、阿里云等很多推理服务都实现了这套格式，
   所以客户端只要装 openai 这个 Python 库、改一下 base_url 就能调用。
 - api_key：调用云端 API 的密钥；本地自己搭的 vLLM 服务一般不校验，随便填。
+  【注意】本仓库的密钥从 .env 文件（或环境变量 DASHSCOPE_API_KEY）读取，不写死在代码里。
 """
 
 # 云端 API（阿里云 DashScope）的密钥。
-# 【注意】这里是空字符串——原作者没有把真实密钥提交到代码仓库（这是好习惯）。
-# 如果你要用 configs 里的云端模型（Qwen-max 等），需要自己在这里填入密钥，
-# 更推荐的做法是改成从环境变量读取，避免密钥泄露。
-openai_api_key = 'sk-ws-H.DMMYYXYD.qZK1.MEUCIGbZS46Q308YaZ6daR_aGBsLoszuaN99UFtqJ4ab7TzVAiEAxqM8f7Ciru1LF3GhGMlq7Qi0lJSG6R2O-HVmVeXgmJ8'
+# 【安全做法】密钥不再明文写进代码，而是从 .env 文件（或系统环境变量）读取：
+#   1. 优先尝试用 python-dotenv 加载项目根目录下的 .env 文件（读 DASHSCOPE_API_KEY）；
+#   2. 若没装 python-dotenv，则回退到系统环境变量 DASHSCOPE_API_KEY。
+# .env 文件已被 .gitignore 忽略，不会被提交到公开仓库。
+# 若两者都没设置，openai_api_key 为空字符串，云端模型调用会失败。
+import os
+
+# 尝试加载项目根目录下的 .env（python-dotenv 是可选依赖，没装就跳过）
+try:
+    from dotenv import load_dotenv
+    # 从 agentpo/llm_fn.py 向上两级到仓库根目录，定位 .env
+    _repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    load_dotenv(os.path.join(_repo_root, ".env"))
+except ImportError:
+    # 没装 python-dotenv 时，静默回退到系统环境变量
+    pass
+
+openai_api_key = os.environ.get("DASHSCOPE_API_KEY", "")
 
 # "模型别名 → API 地址"对照表。
 # key 是训练脚本里 actor_model 参数可以填的名字；

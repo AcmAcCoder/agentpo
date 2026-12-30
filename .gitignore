@@ -25,8 +25,9 @@ checkpoints/
 tensorboard/
 
 # Local data & large files (keep datasets outside the repo)
-/data/
 
 # OS
 .DS_Store
 Thumbs.db
+
+*.md
